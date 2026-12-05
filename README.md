@@ -1,29 +1,27 @@
-# wobkot — pacote para GitHub Pages
+# Wobkot — PS4/PS5 Host
 
-Esta pasta está organizada para publicar o site pela raiz do repositório:
-- `index.html` na raiz
-- `src/` na raiz
-- GitHub Pages: branch `main`, pasta `/(root)`
+Host web do projeto Wobkot, organizado para publicação pelo GitHub Pages.
 
-## Importante
-Este pacote é apenas a estrutura de publicação. Os arquivos originais do projeto
-(JavaScript e binários) não foram incluídos porque não estavam disponíveis como
-arquivos nesta conversa. Para o host funcionar, copie os arquivos originais para
-os caminhos correspondentes, sem renomear:
+## Publicação
 
-- `src/main.js`
-- `src/kernel.js`
-- `src/lapse.js`
-- `src/misc.js`
-- `src/thread.js`
-- `src/userland.js`
-- `src/worker.js`
-- `src/ps4/afterglow.js`
-- `src/ps4/impl.js`
-- `src/ps4/payload.bin`
-- `src/ps5/impl.js`
-- `src/ps5/relapse.js`
-- demais arquivos exigidos pelo README original do projeto.
+- Branch: `main`
+- Pasta do Pages: `/(root)`
+- Página inicial: `index.html`
 
-Não publique este pacote esperando que o host esteja funcional antes de recolocar
-os arquivos originais. O `payload.bin` não pode ser substituído por um arquivo vazio.
+## Arquivos do host
+
+- `src/main.js`: inicialização e carregamento dos módulos.
+- `src/misc.js`: detecção de console e firmware e utilitários.
+- `src/userland.js`, `src/kernel.js`, `src/lapse.js`, `src/thread.js`, `src/worker.js`: módulos do host.
+- `src/ps4/`: implementação PS4, Afterglow e `payload.bin`.
+- `src/ps5/`: implementação PS5 e Relapse.
+
+Mantenha os nomes e caminhos dos arquivos. O carregador usa caminhos relativos à raiz do site.
+
+## Créditos e licenças
+
+O código Wobkot incorporado neste host mantém os créditos e a licença do projeto original de ufm42. Consulte o arquivo de licença original em [WebKitty/src/wobkot/LICENSE.txt](https://github.com/ArabPixel/WebKitty/blob/main/src/wobkot/LICENSE.txt) e o README original para referências e agradecimentos.
+
+Os componentes próprios do WebKitty são distribuídos sob AGPL-3.0. Este branch não copia a interface completa do WebKitty; ele preserva o carregador Wobkot existente e melhora a página de entrada. Consulte [ArabPixel/WebKitty](https://github.com/ArabPixel/WebKitty) para os termos e créditos de componentes que venham a ser incorporados futuramente.
+
+Não remova avisos de copyright ou licenças de arquivos de terceiros.
