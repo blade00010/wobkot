@@ -19,7 +19,32 @@
       white-space: pre-wrap; overflow-wrap: anywhere;
     }
   </style>
-  <script src="./src/main.js" defer></script>
+  <script>
+    (function () {
+      function startHost() {
+        var script = document.createElement('script');
+        script.src = './src/main.js';
+        script.onerror = function () {
+          var output = document.getElementById('console');
+          if (output) output.textContent += '\\n[-] Não foi possível carregar src/main.js';
+        };
+        document.head.appendChild(script);
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(function () { return navigator.serviceWorker.ready; })
+          .then(function () {
+            startHost();
+          })
+          .catch(function () {
+            startHost();
+          });
+      } else {
+        startHost();
+      }
+    })();
+  </script>
 </head>
 <body>
   <header>WOBKOT // PLAYSTATION HOST</header>
