@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'wobkot-offline-v1';
+const CACHE_NAME = 'wobkot-offline-v2';
 const CORE_FILES = [
   './',
   './index.html',
