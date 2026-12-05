@@ -24,7 +24,7 @@
     button { border: 1px solid #3b4a55; border-radius: 8px; background: #1c2b35; color: #e6edf3; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
     button:focus-visible { outline: 2px solid #7ee787; outline-offset: 2px; }
     #console { display: block; width: 100%; min-height: 48vh; max-height: 65vh; overflow: auto; margin: 0; padding: 15px; border: 1px solid #30363d; border-radius: 9px; background: #070d12; color: #c9d1d9; font: 12px/1.55 'Lucida Console', 'Courier New', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-    footer { color: #77838e; text-align: center; font-size: 11px; padding: 14px 0 4px; }
+    #checks, #history { color: #c9d1d9; font: 12px/1.6 monospace; white-space: pre-wrap; overflow-wrap: anywhere; }\n    footer { color: #77838e; text-align: center; font-size: 11px; padding: 14px 0 4px; }
     @media (max-width: 520px) { body { padding: 12px; } header { align-items: flex-start; flex-direction: column; } }
   </style>
   <script>
@@ -67,7 +67,7 @@
         showDeviceInfo();
         showNetwork();
         window.addEventListener('online', showNetwork);
-        window.addEventListener('offline', showNetwork);
+        window.addEventListener('offline', showNetwork);\n        var d = document.createElement('script'); d.src = './src/dashboard.js'; d.onerror = function(){ document.getElementById('checks').textContent = 'Diagnóstico indisponível.'; }; document.head.appendChild(d);
         document.getElementById('clear-log').addEventListener('click', function () {
           document.getElementById('console').textContent = 'Log limpo. A página continua ativa.\n';
         });
