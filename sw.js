@@ -4,7 +4,8 @@ const CACHE_NAME = 'wobkot-offline-v3';
 const CORE_FILES = [
   './',
   './index.html',
-  './src/main.js',\n  './src/dashboard.js',
+  './src/main.js',
+  './src/dashboard.js',
   './src/misc.js',
   './src/userland.js',
   './src/kernel.js',
