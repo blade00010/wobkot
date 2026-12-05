@@ -3,43 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#131416">
+  <meta name="theme-color" content="#101820">
   <title>Wobkot — PS4 Host</title>
   <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
     * { box-sizing: border-box; }
-    html, body { min-height: 100%; margin: 0; }
-    body { background: #131416; color: #c1c2c5; padding: 16px; }
-    header { max-width: 960px; margin: 0 auto 12px; color: #7ee787; font: 14px monospace; }
-    #console {
-      display: block; width: 100%; max-width: 960px; min-height: 70vh;
-      margin: 0 auto; padding: 16px; overflow: auto;
-      border: 1px solid #30363d; border-radius: 8px;
-      background: #0d1117; color: #c9d1d9;
-      font: 12px/1.55 'Lucida Console', 'Courier New', monospace;
-      white-space: pre-wrap; overflow-wrap: anywhere;
-    }
+    body { margin: 0; min-height: 100vh; padding: 20px; color: #e6edf3; background: radial-gradient(circle at top, #17352d 0, #101820 42%, #0b1117 100%); }
+    main { width: min(960px, 100%); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 18px; }
+    h1 { margin: 0; color: #7ee787; font-size: clamp(22px, 5vw, 30px); letter-spacing: .08em; }
+    .sub { margin: 5px 0 0; color: #9da7b3; font-size: 13px; }
+    .panel { border: 1px solid #293844; border-radius: 12px; background: #111c24eF; padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 30px #0004; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .stat { padding: 12px; border: 1px solid #293844; border-radius: 9px; background: #0c151c; min-width: 0; }
+    .label { display: block; color: #8b949e; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+    .value { color: #c9d1d9; font-weight: 600; overflow-wrap: anywhere; }
+    .status { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; border: 1px solid #385347; border-radius: 999px; padding: 6px 10px; color: #7ee787; white-space: nowrap; }
+    .status.offline { color: #ffcc66; border-color: #725b32; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    button { border: 1px solid #3b4a55; border-radius: 8px; background: #1c2b35; color: #e6edf3; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #7ee787; outline-offset: 2px; }
+    #console { display: block; width: 100%; min-height: 48vh; max-height: 65vh; overflow: auto; margin: 0; padding: 15px; border: 1px solid #30363d; border-radius: 9px; background: #070d12; color: #c9d1d9; font: 12px/1.55 'Lucida Console', 'Courier New', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { color: #77838e; text-align: center; font-size: 11px; padding: 14px 0 4px; }
+    @media (max-width: 520px) { body { padding: 12px; } header { align-items: flex-start; flex-direction: column; } }
   </style>
   <script>
     (function () {
+      function showDeviceInfo() {
+        var ua = navigator.userAgent || '';
+        var match = /PlayStation\s+(\d+)[/ ](\d+)\.(\d+)/.exec(ua);
+        var device = document.getElementById('device');
+        var firmware = document.getElementById('firmware');
+        var compatibility = document.getElementById('compatibility');
+        if (!match) {
+          device.textContent = 'Navegador não identificado como PS4';
+          firmware.textContent = 'Indisponível';
+          compatibility.textContent = 'Abra pelo navegador do console';
+          return;
+        }
+        device.textContent = 'PlayStation ' + match[1];
+        var version = match[2] + '.' + parseInt(match[3], 16).toString().padStart(2, '0');
+        firmware.textContent = version;
+        compatibility.textContent = Number(match[1]) === 4 ? 'Console PS4 detectado — validação pelo exploit' : 'Este host é destinado ao PS4';
+      }
+
+      function showNetwork() {
+        var el = document.getElementById('network');
+        el.textContent = navigator.onLine ? 'Conectado' : 'Offline';
+        el.className = navigator.onLine ? 'status' : 'status offline';
+      }
+
       function startHost() {
         var script = document.createElement('script');
         script.src = './src/main.js';
         script.onerror = function () {
           var output = document.getElementById('console');
-          if (output) output.textContent += '\\n[-] Não foi possível carregar src/main.js';
+          if (output) output.textContent += '\n[-] Não foi possível carregar src/main.js';
         };
         document.head.appendChild(script);
       }
 
+      document.addEventListener('DOMContentLoaded', function () {
+        showDeviceInfo();
+        showNetwork();
+        window.addEventListener('online', showNetwork);
+        window.addEventListener('offline', showNetwork);
+        document.getElementById('clear-log').addEventListener('click', function () {
+          document.getElementById('console').textContent = 'Log limpo. A página continua ativa.\n';
+        });
+      });
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js')
           .then(function () { return navigator.serviceWorker.ready; })
-          .then(function () {
-            startHost();
-          })
-          .catch(function () {
-            startHost();
-          });
+          .then(startHost)
+          .catch(startHost);
       } else {
         startHost();
       }
@@ -47,8 +85,30 @@
   </script>
 </head>
 <body>
-  <header>WOBKOT // PLAYSTATION HOST</header>
-  <pre id="console">Wobkot carregando...
+  <main>
+    <header>
+      <div>
+        <h1>WOBKOT</h1>
+        <p class="sub">PLAYSTATION HOST · painel de diagnóstico</p>
+      </div>
+      <span id="network" class="status">Verificando rede…</span>
+    </header>
+    <section class="panel" aria-label="Informações do console">
+      <div class="grid">
+        <div class="stat"><span class="label">Dispositivo</span><span class="value" id="device">Detectando…</span></div>
+        <div class="stat"><span class="label">Firmware</span><span class="value" id="firmware">Detectando…</span></div>
+        <div class="stat"><span class="label">Compatibilidade</span><span class="value" id="compatibility">Aguardando detecção</span></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="toolbar">
+        <div><strong>Console de execução</strong><div class="sub">Mensagens do carregador e diagnóstico</div></div>
+        <button id="clear-log" type="button">Limpar log</button>
+      </div>
+      <pre id="console">Wobkot carregando…
 Detectando console e firmware.</pre>
+    </section>
+    <footer>Wobkot · Use somente arquivos e opções compatíveis com seu console e firmware.</footer>
+  </main>
 </body>
 </html>
